@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StockPulse AI — Smart Market Analyzer & Stock Recommender</title>
+    <meta name="description" content="AI-powered daily stock market analysis covering Bull/Bear markets, Market Cap, EPS, P/E Ratios, FII/DII flows, IPOs, Dividends, and personalized stock recommendations.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loading-screen" class="loading-screen">
+        <div class="loader-content">
+            <div class="pulse-ring"></div>
+            <div class="loader-icon">📊</div>
+            <h2>StockPulse AI</h2>
+            <p class="loader-text">Analyzing markets...</p>
+            <div class="loader-bar"><div class="loader-progress"></div></div>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div id="app" class="app hidden">
+        <!-- Header -->
+        <header id="main-header" class="header">
+            <div class="header-left">
+                <div class="logo">
+                    <span class="logo-icon">📊</span>
+                    <span class="logo-text">StockPulse<span class="logo-ai">AI</span></span>
+                </div>
+                <span class="header-badge">LIVE</span>
+            </div>
+            <div class="header-center">
+                <div class="market-ticker" id="market-ticker"></div>
+            </div>
+            <div class="header-right">
+                <div class="date-display" id="date-display"></div>
+                <button class="refresh-btn" id="refresh-btn" title="Refresh Analysis">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+                </button>
+            </div>
+        </header>
+
+        <!-- Market Sentiment Banner -->
+        <section id="sentiment-banner" class="sentiment-banner">
+            <div class="sentiment-content">
+                <div class="sentiment-indicator" id="sentiment-indicator">
+                    <div class="sentiment-icon" id="sentiment-icon"></div>
+                    <div class="sentiment-info">
+                        <span class="sentiment-label" id="sentiment-label">Market Sentiment</span>
+                        <span class="sentiment-value" id="sentiment-value">Analyzing...</span>
+                    </div>
+                </div>
+                <div class="sentiment-metrics" id="sentiment-metrics"></div>
+                <div class="fear-greed-gauge" id="fear-greed-gauge">
+                    <div class="gauge-label">Fear & Greed Index</div>
+                    <div class="gauge-bar">
+                        <div class="gauge-fill" id="gauge-fill"></div>
+                        <div class="gauge-pointer" id="gauge-pointer"></div>
+                    </div>
+                    <div class="gauge-labels">
+                        <span>Extreme Fear</span>
+                        <span>Neutral</span>
+                        <span>Extreme Greed</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Navigation Tabs -->
+        <nav id="nav-tabs" class="nav-tabs">
+            <button class="nav-tab active" data-tab="overview">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                Overview
+            </button>
+            <button class="nav-tab" data-tab="market-cap">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
+                Market Cap
+            </button>
+            <button class="nav-tab" data-tab="metrics">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                Key Metrics
+            </button>
+            <button class="nav-tab" data-tab="fii-dii">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                FII / DII
+            </button>
+            <button class="nav-tab" data-tab="ipo-events">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                IPO & Events
+            </button>
+            <button class="nav-tab" data-tab="news">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><line x1="10" y1="6" x2="18" y2="6"/><line x1="10" y1="10" x2="18" y2="10"/><line x1="10" y1="14" x2="14" y2="14"/></svg>
+                News
+            </button>
+            <button class="nav-tab recommend-tab" data-tab="recommendations">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                AI Picks
+            </button>
+        </nav>
+
+        <!-- Tab Content -->
+        <main class="main-content">
+            <!-- Overview Tab -->
+            <section id="tab-overview" class="tab-panel active">
+                <div class="grid grid-3">
+                    <div class="card index-card" id="card-nifty">
+                        <div class="card-header">
+                            <h3>NIFTY 50</h3>
+                            <span class="badge badge-live">LIVE</span>
+                        </div>
+                        <div class="index-value" id="nifty-value">--</div>
+                        <div class="index-change" id="nifty-change">--</div>
+                        <canvas id="chart-nifty" height="100"></canvas>
+                    </div>
+                    <div class="card index-card" id="card-sensex">
+                        <div class="card-header">
+                            <h3>SENSEX</h3>
+                            <span class="badge badge-live">LIVE</span>
+                        </div>
+                        <div class="index-value" id="sensex-value">--</div>
+                        <div class="index-change" id="sensex-change">--</div>
+                        <canvas id="chart-sensex" height="100"></canvas>
+                    </div>
+                    <div class="card index-card" id="card-banknifty">
+                        <div class="card-header">
+                            <h3>BANK NIFTY</h3>
+                            <span class="badge badge-live">LIVE</span>
+                        </div>
+                        <div class="index-value" id="banknifty-value">--</div>
+                        <div class="index-change" id="banknifty-change">--</div>
+                        <canvas id="chart-banknifty" height="100"></canvas>
+                    </div>
+                </div>
+
+                <!-- Volatility & Liquidity -->
+                <div class="grid grid-2 mt-24">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>📈 Volatility Index (India VIX)</h3>
+                        </div>
+                        <div class="vix-display" id="vix-display">
+                            <div class="vix-value" id="vix-value">--</div>
+                            <div class="vix-label" id="vix-label">Loading...</div>
+                        </div>
+                        <canvas id="chart-vix" height="180"></canvas>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>💧 Market Liquidity</h3>
+                        </div>
+                        <div class="liquidity-grid" id="liquidity-grid"></div>
+                    </div>
+                </div>
+
+                <!-- Trading Volume -->
+                <div class="card mt-24">
+                    <div class="card-header">
+                        <h3>📊 Trading Volume Analysis</h3>
+                        <div class="toggle-group">
+                            <button class="toggle-btn active" data-period="1W">1W</button>
+                            <button class="toggle-btn" data-period="1M">1M</button>
+                            <button class="toggle-btn" data-period="3M">3M</button>
+                        </div>
+                    </div>
+                    <canvas id="chart-volume" height="250"></canvas>
+                </div>
+
+                <!-- Order Book -->
+                <div class="card mt-24">
+                    <div class="card-header">
+                        <h3>📋 Market Order Book (Top Stocks)</h3>
+                    </div>
+                    <div class="orderbook-container" id="orderbook-container"></div>
+                </div>
+            </section>
+
+            <!-- Market Cap Tab -->
+            <section id="tab-market-cap" class="tab-panel">
+                <div class="grid grid-3">
+                    <div class="card cap-card large-cap">
+                        <div class="cap-icon">🏛️</div>
+                        <h3>Large Cap</h3>
+                        <p class="cap-desc">Market Cap &gt; ₹20,000 Cr</p>
+                        <div class="cap-count" id="largecap-count">--</div>
+                        <div class="cap-label">Stocks Analyzed</div>
+                    </div>
+                    <div class="card cap-card mid-cap">
+                        <div class="cap-icon">🏢</div>
+                        <h3>Mid Cap</h3>
+                        <p class="cap-desc">₹5,000 - ₹20,000 Cr</p>
+                        <div class="cap-count" id="midcap-count">--</div>
+                        <div class="cap-label">Stocks Analyzed</div>
+                    </div>
+                    <div class="card cap-card small-cap">
+                        <div class="cap-icon">🏠</div>
+                        <h3>Small Cap</h3>
+                        <p class="cap-desc">Market Cap &lt; ₹5,000 Cr</p>
+                        <div class="cap-count" id="smallcap-count">--</div>
+                        <div class="cap-label">Stocks Analyzed</div>
+                    </div>
+                </div>
+
+                <div class="grid grid-2 mt-24">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Market Cap Distribution</h3>
+                        </div>
+                        <canvas id="chart-marketcap-pie" height="300"></canvas>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Sector-wise Market Cap</h3>
+                        </div>
+                        <canvas id="chart-sector-cap" height="300"></canvas>
+                    </div>
+                </div>
+
+                <!-- Top stocks by cap -->
+                <div class="grid grid-3 mt-24">
+                    <div class="card">
+                        <div class="card-header"><h3>🔵 Top Large Cap</h3></div>
+                        <div class="stock-list" id="largecap-list"></div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header"><h3>🟢 Top Mid Cap</h3></div>
+                        <div class="stock-list" id="midcap-list"></div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header"><h3>🟡 Top Small Cap</h3></div>
+                        <div class="stock-list" id="smallcap-list"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Key Metrics Tab -->
+            <section id="tab-metrics" class="tab-panel">
+                <div class="grid grid-2">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>💰 Earnings Per Share (EPS)</h3>
+                        </div>
+                        <div class="table-wrapper">
+                            <table class="data-table" id="eps-table">
+                                <thead>
+                                    <tr><th>Stock</th><th>EPS (₹)</th><th>Growth</th><th>Signal</th></tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>📐 Price-to-Earnings (P/E) Ratio</h3>
+                        </div>
+                        <div class="table-wrapper">
+                            <table class="data-table" id="pe-table">
+                                <thead>
+                                    <tr><th>Stock</th><th>P/E</th><th>Industry Avg</th><th>Valuation</th></tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-2 mt-24">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>🎁 Dividend Analysis</h3>
+                        </div>
+                        <div class="table-wrapper">
+                            <table class="data-table" id="dividend-table">
+                                <thead>
+                                    <tr><th>Stock</th><th>Dividend (₹)</th><th>Yield %</th><th>Rating</th></tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>🔄 Share Buyback Activity</h3>
+                        </div>
+                        <div class="buyback-list" id="buyback-list"></div>
+                    </div>
+                </div>
+
+                <div class="card mt-24">
+                    <div class="card-header">
+                        <h3>📊 EPS vs P/E Scatter Plot</h3>
+                    </div>
+                    <canvas id="chart-eps-pe" height="300"></canvas>
+                </div>
+            </section>
+
+            <!-- FII/DII Tab -->
+            <section id="tab-fii-dii" class="tab-panel">
+                <div class="grid grid-2">
+                    <div class="card fii-card">
+                        <div class="card-header">
+                            <h3>🌍 Foreign Institutional Investors (FII)</h3>
+                        </div>
+                        <div class="flow-display" id="fii-flow">
+                            <div class="flow-amount" id="fii-amount">--</div>
+                            <div class="flow-label" id="fii-label">Net Flow Today</div>
+                        </div>
+                        <canvas id="chart-fii" height="200"></canvas>
+                    </div>
+                    <div class="card dii-card">
+                        <div class="card-header">
+                            <h3>🇮🇳 Domestic Institutional Investors (DII)</h3>
+                        </div>
+                        <div class="flow-display" id="dii-flow">
+                            <div class="flow-amount" id="dii-amount">--</div>
+                            <div class="flow-label" id="dii-label">Net Flow Today</div>
+                        </div>
+                        <canvas id="chart-dii" height="200"></canvas>
+                    </div>
+                </div>
+
+                <div class="card mt-24">
+                    <div class="card-header">
+                        <h3>FII vs DII — Monthly Flow Comparison</h3>
+                    </div>
+                    <canvas id="chart-fii-dii-compare" height="300"></canvas>
+                </div>
+
+                <div class="card mt-24">
+                    <div class="card-header">
+                        <h3>📊 FII/DII Sector Allocation</h3>
+                    </div>
+                    <div class="grid grid-2">
+                        <canvas id="chart-fii-sector" height="280"></canvas>
+                        <canvas id="chart-dii-sector" height="280"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <!-- IPO & Events Tab -->
+            <section id="tab-ipo-events" class="tab-panel">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>🚀 Upcoming & Recent IPOs</h3>
+                    </div>
+                    <div class="ipo-timeline" id="ipo-timeline"></div>
+                </div>
+
+                <div class="grid grid-2 mt-24">
+                    <div class="card">
+                        <div class="card-header"><h3>IPO Performance Tracker</h3></div>
+                        <canvas id="chart-ipo-perf" height="280"></canvas>
+                    </div>
+                    <div class="card">
+                        <div class="card-header"><h3>IPO Subscription Status</h3></div>
+                        <div class="ipo-subscription-list" id="ipo-subscription"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- News Tab -->
+            <section id="tab-news" class="tab-panel">
+                <div class="news-grid" id="news-grid"></div>
+            </section>
+
+            <!-- AI Recommendations Tab -->
+            <section id="tab-recommendations" class="tab-panel">
+                <div class="ai-header">
+                    <div class="ai-badge">
+                        <span class="ai-pulse"></span>
+                        AI-Powered Analysis
+                    </div>
+                    <p class="ai-disclaimer">Based on technical & fundamental analysis. Not financial advice. Do your own research before investing.</p>
+                </div>
+
+                <div class="card mt-24">
+                    <div class="card-header">
+                        <h3>🏆 Today's Top Stock Picks</h3>
+                        <span class="badge badge-ai">AI Confidence Score</span>
+                    </div>
+                    <div class="recommendations-grid" id="recommendations-grid"></div>
+                </div>
+
+                <div class="grid grid-2 mt-24">
+                    <div class="card">
+                        <div class="card-header"><h3>📈 Best for Short Term (1-3 months)</h3></div>
+                        <div class="pick-list" id="short-term-picks"></div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header"><h3>🏦 Best for Long Term (1-3 years)</h3></div>
+                        <div class="pick-list" id="long-term-picks"></div>
+                    </div>
+                </div>
+
+                <div class="card mt-24">
+                    <div class="card-header"><h3>📊 Risk-Reward Matrix</h3></div>
+                    <canvas id="chart-risk-reward" height="350"></canvas>
+                </div>
+
+                <div class="card mt-24">
+                    <div class="card-header"><h3>🧠 AI Analysis Summary</h3></div>
+                    <div class="ai-summary" id="ai-summary"></div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>StockPulse AI — Market data is simulated for demonstration. Always consult a financial advisor before investing.</p>
+            <p class="footer-small">Last updated: <span id="last-updated"></span></p>
+        </footer>
+    </div>
+
+    <script src="data.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
